@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { readGif } from './gif'
 
 const canvasPixels = (page: Page) =>
   page
@@ -19,7 +21,7 @@ async function redPng(page: Page): Promise<Buffer> {
   return Buffer.from(url.split(',')[1], 'base64')
 }
 
-test('supply an image and watch it become an Animation', async ({ page }) => {
+test('supply an image, watch it become an Animation and export a GIF', async ({ page }) => {
   await page.goto('/')
   const sample = await canvasPixels(page)
   await expect.poll(() => canvasPixels(page), 'the Sample moves').not.toBe(sample)
@@ -45,6 +47,20 @@ test('supply an image and watch it become an Animation', async ({ page }) => {
 
   const before = await canvasPixels(page)
   await expect.poll(() => canvasPixels(page), 'the new Source moves').not.toBe(before)
+
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export GIF' }).click()
+  const download = await downloading
+  expect(download.suggestedFilename()).toBe('ascii-animation.gif')
+  expect(readGif(await readFile(await download.path()))).toEqual({
+    signature: 'GIF89a',
+    width: 640,
+    height: 320,
+    frames: 60,
+    duration: 400,
+    repeat: 0,
+  })
+  await expect(page.getByRole('progressbar', { name: 'Export progress' })).toBeHidden()
 })
 
 test('an unreadable file explains itself and keeps the current Animation', async ({ page }) => {

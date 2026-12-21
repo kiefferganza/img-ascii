@@ -5,6 +5,7 @@ import { readSource, SourceError } from '../source/readSource'
 import { CharacterSetControl } from './CharacterSetControl'
 import { CopyButton } from './CopyButton'
 import { EffectControl } from './EffectControl'
+import { ExportPanel } from './ExportPanel'
 import { DEFAULT_SETTINGS, type ChangeSettings } from './settings'
 import { SourcePicker } from './SourcePicker'
 import { usePlayback } from './usePlayback'
@@ -55,6 +56,7 @@ export function App() {
       {problem && <p role="alert">{problem}</p>}
       <EffectControl value={settings.effect} onChange={(effect) => changeSettings({ effect })} />
       <CharacterSetControl onChange={changeSettings} />
+      <ExportPanel source={source} settings={settings} />
       <SourcePicker onFile={openFile} />
     </main>
   )
