@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createAnimation } from '../core/animation'
 import type { Source } from '../core/types'
 import { readSource, SourceError } from '../source/readSource'
+import { ExportPanel } from './ExportPanel'
 import { DEFAULT_SETTINGS } from './settings'
 import { SourcePicker } from './SourcePicker'
 import { usePlayback } from './usePlayback'
@@ -44,6 +45,7 @@ export function App() {
       <h1>img-ascii</h1>
       <canvas ref={canvasRef} role="img" aria-label="ASCII animation" />
       {problem && <p role="alert">{problem}</p>}
+      <ExportPanel source={source} settings={settings} />
       <SourcePicker onFile={openFile} />
     </main>
   )

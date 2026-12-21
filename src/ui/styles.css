@@ -56,3 +56,21 @@ button {
 [role='alert'] {
   color: #ffb4a2;
 }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.export progress {
+  width: 10rem;
+  accent-color: currentColor;
+}
