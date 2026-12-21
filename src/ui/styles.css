@@ -82,6 +82,22 @@ select {
   border-color: currentColor;
 }
 
+.picker [role='status'] {
+  min-height: 1lh;
+}
+
+.start {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+}
+
+/* While it is empty it must not add a second gap to the page. */
+.start:not(:has(.control)) {
+  position: absolute;
+}
+
 [role='alert'] {
   color: #ffb4a2;
 }

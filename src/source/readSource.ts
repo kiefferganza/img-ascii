@@ -2,34 +2,59 @@ import type { Source } from '../core/types'
 import { createSnapshot, STILL_MAX_SIDE } from './snapshot'
 import { SourceError } from './sourceError'
 
-export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+/** QuickTime is what an iPhone records, and holds the same video as an MP4. */
+const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
 
-export async function readSource(file: Blob): Promise<Source> {
-  if (!ACCEPTED_TYPES.includes(file.type)) {
-    throw new SourceError('That file type is not supported. Try a PNG, JPEG, WebP or GIF image.')
+export const ACCEPTED_TYPES = [...IMAGE_TYPES, 'image/gif', ...VIDEO_TYPES]
+
+export interface Reading {
+  source: Source
+  /** The length of the whole file, or 0 for a Still Source. */
+  lengthMs: number
+  /** Where the part that was used starts. */
+  startMs: number
+}
+
+/** Reads a file, using the part that starts at the wanted time if it is too long to use whole. */
+export async function readSource(
+  file: Blob,
+  wantedStartMs = 0,
+  signal?: AbortSignal,
+): Promise<Reading> {
+  if (VIDEO_TYPES.includes(file.type)) {
+    const { readVideo } = await import('./readVideo')
+    return explain('video', () => readVideo(file, wantedStartMs, signal))
   }
+  if (file.type === 'image/gif') {
+    const { readGif } = await import('./readGif')
+    return explain('GIF', async () => {
+      return (await readGif(file, wantedStartMs, signal)) ?? (await readStill(file))
+    })
+  }
+  if (IMAGE_TYPES.includes(file.type)) return explain('image', () => readStill(file))
+  throw new SourceError(
+    'That file type is not supported. Try a PNG, JPEG or WebP image, a GIF, or an MP4 or WebM video.',
+  )
+}
+
+async function explain(kind: string, read: () => Promise<Reading>): Promise<Reading> {
   try {
-    if (file.type === 'image/gif') return (await readMovingGif(file)) ?? (await readStill(file))
-    return await readStill(file)
+    return await read()
   } catch (error) {
     if (error instanceof SourceError) throw error
-    throw new SourceError('That image could not be read. It may be damaged, so try another one.')
+    throw new SourceError(`That ${kind} could not be read. It may be damaged, so try another one.`)
   }
 }
 
-async function readMovingGif(file: Blob): Promise<Source | null> {
-  const { readGif } = await import('./readGif')
-  return readGif(file)
-}
-
-async function readStill(file: Blob): Promise<Source> {
+async function readStill(file: Blob): Promise<Reading> {
   const bitmap = await createImageBitmap(file)
   try {
     const snapshot = createSnapshot(bitmap.width, bitmap.height, STILL_MAX_SIDE)
     const picture = snapshot((context, width, height) =>
       context.drawImage(bitmap, 0, 0, width, height),
     )
-    return { kind: 'still', picture }
+    return { source: { kind: 'still', picture }, lengthMs: 0, startMs: 0 }
   } finally {
     bitmap.close()
   }
