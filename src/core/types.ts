@@ -12,7 +12,7 @@ export interface StillSource {
 
 export type Source = StillSource
 
-export type EffectName = 'wave'
+export type EffectName = 'reveal' | 'wave' | 'shimmer' | 'rain'
 
 export type ColourMode = { mode: 'source' } | { mode: 'single'; colour: string }
 
@@ -40,6 +40,8 @@ export interface AsciiFrame {
 
 export interface Animation {
   loopMs: number
+  /** The first moment the whole picture is showing. Only Reveal and Rain start without it. */
+  completeAtMs: number
   columns: number
   rows: number
   /** Any moment is valid; it wraps around the loop. */

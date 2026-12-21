@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { CELL_ASPECT } from '../core/grid'
-import type { Animation, AsciiFrame } from '../core/types'
+import type { Animation, AsciiFrame, Settings } from '../core/types'
 import { drawFrame } from '../render/drawFrame'
 
 const CELL_HEIGHT_PX = 16
@@ -11,11 +11,20 @@ export interface Playback {
   frameRef: RefObject<AsciiFrame | null>
 }
 
-export function usePlayback(animation: Animation | null, background: string): Playback {
+export function usePlayback(
+  animation: Animation | null,
+  background: string,
+  effect: Settings['effect'],
+): Playback {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<AsciiFrame | null>(null)
   /** Position in the loop from 0 to 1, kept when settings replace the Animation. */
   const progressRef = useRef(0)
+
+  // Declared before the drawing below, so a newly chosen Effect starts from its beginning.
+  useEffect(() => {
+    progressRef.current = 0
+  }, [effect])
 
   useEffect(() => {
     const canvas = canvasRef.current
