@@ -3,8 +3,9 @@ import { createAnimation } from '../core/animation'
 import type { Source } from '../core/types'
 import { readSource, SourceError } from '../source/readSource'
 import { CharacterSetControl } from './CharacterSetControl'
-import { DEFAULT_SETTINGS, type ChangeSettings } from './settings'
 import { CopyButton } from './CopyButton'
+import { EffectControl } from './EffectControl'
+import { DEFAULT_SETTINGS, type ChangeSettings } from './settings'
 import { SourcePicker } from './SourcePicker'
 import { usePlayback } from './usePlayback'
 
@@ -44,7 +45,7 @@ export function App() {
   }, [open])
 
   const animation = useMemo(() => source && createAnimation(source, settings), [source, settings])
-  const { canvasRef, frameRef } = usePlayback(animation, settings.background)
+  const { canvasRef, frameRef } = usePlayback(animation, settings.background, settings.effect)
 
   return (
     <main>
@@ -52,6 +53,7 @@ export function App() {
       <canvas ref={canvasRef} role="img" aria-label="ASCII animation" />
       <CopyButton frameRef={frameRef} disabled={!animation} />
       {problem && <p role="alert">{problem}</p>}
+      <EffectControl value={settings.effect} onChange={(effect) => changeSettings({ effect })} />
       <CharacterSetControl onChange={changeSettings} />
       <SourcePicker onFile={openFile} />
     </main>

@@ -82,12 +82,12 @@ test('the last Character Set stays while nothing usable is typed', async ({ page
   await expect.poll(() => ink(page)).toBeGreaterThan(0.95)
   for (const nothing of ['', '   ', '\u200b']) {
     await customField(page).fill(nothing)
-    await expect(page.getByRole('status')).toContainText('Type a visible character')
+    await expect(page.getByRole('group', { name: 'Character Set' }).getByRole('status')).toContainText('Type a visible character')
     await page.waitForTimeout(100)
     expect(await ink(page)).toBeGreaterThan(0.95)
   }
   await customField(page).fill('.')
-  await expect(page.getByRole('status')).toBeEmpty()
+  await expect(page.getByRole('group', { name: 'Character Set' }).getByRole('status')).toBeEmpty()
   await expect.poll(() => ink(page)).toBeLessThan(0.1)
 })
 

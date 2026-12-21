@@ -90,3 +90,46 @@ input[type='text'] {
   color: inherit;
   font: inherit;
 }
+
+.effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.effects legend {
+  margin: 0 auto 0.25rem;
+  padding: 0;
+}
+
+.effects label {
+  position: relative;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #3a3a3e;
+  border-radius: 4px;
+  background: #17171a;
+  cursor: pointer;
+}
+
+.effects label:has(:checked) {
+  border-color: #d6d6d8;
+  background: #d6d6d8;
+  color: #0b0b0c;
+}
+
+.effects label:has(:focus-visible) {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 2px;
+}
+
+.effects input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

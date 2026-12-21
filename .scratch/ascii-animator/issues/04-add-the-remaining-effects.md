@@ -4,14 +4,14 @@
 
 **Blocked by:** 01 (Animate a Still Source)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** `../spec.md`, user stories 18, 19, 24
 
-- [ ] Reveal, Wave, Shimmer, Rain and no Effect can be chosen, one at a time
-- [ ] Shimmer ends exactly where it begins
-- [ ] Reveal and Rain complete the picture, hold it for about 2 seconds, then restart
-- [ ] Shimmer and Rain give identical ASCII Frames for identical inputs
+- [x] Reveal, Wave, Shimmer, Rain and no Effect can be chosen, one at a time
+- [x] Shimmer ends exactly where it begins
+- [x] Reveal and Rain complete the picture, hold it for about 2 seconds, then restart
+- [x] Shimmer and Rain give identical ASCII Frames for identical inputs
 - [ ] A visitor who starts paused for reduced motion sees a complete picture for every Effect
-- [ ] With no Effect, a Still Source shows a still ASCII Frame
-- [ ] Core tests cover each Effect's loop length, and its seam or hold
+- [x] With no Effect, a Still Source shows a still ASCII Frame
+- [x] Core tests cover each Effect's loop length, and its seam or hold

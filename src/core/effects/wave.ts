@@ -7,7 +7,8 @@ const RIPPLES = 1.5
 const GLOW = 0.12
 
 export const wave: Effect = {
-  loopMs: 4000,
+  motionMs: 4000,
+  holdMs: 0,
   apply(grid, progress) {
     const { columns, rows } = grid
     const moved = createGrid(columns, rows)
