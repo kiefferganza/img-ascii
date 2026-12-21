@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createAnimation } from '../core/animation'
 import type { Source } from '../core/types'
 import { readSource, SourceError } from '../source/readSource'
-import { DEFAULT_SETTINGS } from './settings'
+import { CharacterSetControl } from './CharacterSetControl'
+import { DEFAULT_SETTINGS, type ChangeSettings } from './settings'
 import { SourcePicker } from './SourcePicker'
 import { usePlayback } from './usePlayback'
 
@@ -10,9 +11,14 @@ const FIRST_SAMPLE = '/samples/planet.png'
 
 export function App() {
   const [source, setSource] = useState<Source | null>(null)
-  const [settings] = useState(DEFAULT_SETTINGS)
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [problem, setProblem] = useState<string | null>(null)
   const latestRequest = useRef(0)
+
+  const changeSettings = useCallback<ChangeSettings>(
+    (changes) => setSettings((current) => ({ ...current, ...changes })),
+    [],
+  )
 
   const open = useCallback(async (load: () => Promise<Blob>) => {
     const request = ++latestRequest.current
@@ -44,6 +50,7 @@ export function App() {
       <h1>img-ascii</h1>
       <canvas ref={canvasRef} role="img" aria-label="ASCII animation" />
       {problem && <p role="alert">{problem}</p>}
+      <CharacterSetControl onChange={changeSettings} />
       <SourcePicker onFile={openFile} />
     </main>
   )
