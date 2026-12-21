@@ -41,6 +41,17 @@ button {
   cursor: pointer;
 }
 
+.copy {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.copy [role='status'] {
+  min-height: 1lh;
+}
+
 .picker {
   display: grid;
   gap: 0.5rem;
