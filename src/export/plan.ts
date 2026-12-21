@@ -18,10 +18,11 @@ export function gifDelays(loopMs: number, count: number): number[] {
   return Array.from({ length: count }, (_, i) => end(i + 1) - end(i))
 }
 
-export function exportSize({ width, height }: Size, longSide: number): Size {
-  const scale = longSide / Math.max(width, height)
+/** Keeps the proportions as closely as sides that divide by `multiple` allow. */
+export function exportSize({ width, height }: Size, longSide: number, multiple = 1): Size {
+  const scale = longSide / Math.max(width, height) / multiple
   return {
-    width: Math.max(1, Math.round(width * scale)),
-    height: Math.max(1, Math.round(height * scale)),
+    width: Math.max(1, Math.round(width * scale)) * multiple,
+    height: Math.max(1, Math.round(height * scale)) * multiple,
   }
 }

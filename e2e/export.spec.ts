@@ -37,6 +37,8 @@ test('cancelling an export stops the work and leaves the page as it was', async 
 
 test('a failed export explains itself and can be tried again', async ({ page }) => {
   await page.goto('/')
+  // The video check uses a worker too, so it has to be over before the next worker is broken.
+  await expect(page.getByRole('button', { name: 'Export video' })).toBeEnabled()
   await page.evaluate(() => {
     const RealWorker = window.Worker
     window.Worker = class extends RealWorker {
