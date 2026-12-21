@@ -3,6 +3,7 @@ import { createAnimation } from '../core/animation'
 import type { Source } from '../core/types'
 import { readSource, SourceError } from '../source/readSource'
 import { CharacterSetControl } from './CharacterSetControl'
+import { Controls } from './Controls'
 import { CopyButton } from './CopyButton'
 import { EffectControl } from './EffectControl'
 import { ExportPanel } from './ExportPanel'
@@ -46,16 +47,20 @@ export function App() {
   }, [open])
 
   const animation = useMemo(() => source && createAnimation(source, settings), [source, settings])
-  const { canvasRef, frameRef } = usePlayback(animation, settings.background, settings.effect)
+  const { canvasRef, frameRef, paused, togglePaused } = usePlayback(animation, source, settings)
 
   return (
     <main>
       <h1>img-ascii</h1>
       <canvas ref={canvasRef} role="img" aria-label="ASCII animation" />
-      <CopyButton frameRef={frameRef} disabled={!animation} />
+      <button type="button" onClick={togglePaused}>
+        {paused ? 'Play' : 'Pause'}
+      </button>
       {problem && <p role="alert">{problem}</p>}
       <EffectControl value={settings.effect} onChange={(effect) => changeSettings({ effect })} />
+      <Controls settings={settings} onChange={changeSettings} />
       <CharacterSetControl onChange={changeSettings} />
+      <CopyButton frameRef={frameRef} disabled={!animation} />
       <ExportPanel source={source} settings={settings} />
       <SourcePicker onFile={openFile} />
     </main>

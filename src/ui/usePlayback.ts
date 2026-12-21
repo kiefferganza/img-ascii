@@ -1,6 +1,6 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { CELL_ASPECT } from '../core/grid'
-import type { Animation, AsciiFrame, Settings } from '../core/types'
+import type { Animation, AsciiFrame, Settings, Source } from '../core/types'
 import { drawFrame } from '../render/drawFrame'
 
 const CELL_HEIGHT_PX = 16
@@ -9,22 +9,26 @@ export interface Playback {
   canvasRef: RefObject<HTMLCanvasElement | null>
   /** The ASCII Frame on screen now, or null before the first one is drawn. */
   frameRef: RefObject<AsciiFrame | null>
+  paused: boolean
+  togglePaused: () => void
 }
 
 export function usePlayback(
   animation: Animation | null,
-  background: string,
-  effect: Settings['effect'],
+  source: Source | null,
+  { background, effect }: Settings,
 ): Playback {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<AsciiFrame | null>(null)
   /** Position in the loop from 0 to 1, kept when settings replace the Animation. */
   const progressRef = useRef(0)
-
-  // Declared before the drawing below, so a newly chosen Effect starts from its beginning.
-  useEffect(() => {
-    progressRef.current = 0
-  }, [effect])
+  /** When the last ASCII Frame was drawn, kept so dragging a control does not stall the motion. */
+  const previousRef = useRef<number | null>(null)
+  const shownRef = useRef<{ source: Source | null; effect: Settings['effect'] } | null>(null)
+  const [paused, setPaused] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const togglePaused = useCallback(() => setPaused((current) => !current), [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -34,19 +38,32 @@ export function usePlayback(
     canvas.width = Math.round(animation.columns * CELL_HEIGHT_PX * CELL_ASPECT)
     canvas.height = animation.rows * CELL_HEIGHT_PX
 
-    let previous: number | undefined
-    let request = 0
-    const draw = (now: number) => {
-      const elapsed = previous === undefined ? 0 : now - previous
-      previous = now
-      progressRef.current = (progressRef.current + elapsed / animation.loopMs) % 1
+    const shown = shownRef.current
+    const isNewPicture = shown?.source !== source || shown.effect !== effect
+    shownRef.current = { source, effect }
+    if (isNewPicture) progressRef.current = paused ? animation.completeAtMs / animation.loopMs : 0
+
+    const show = () => {
       frameRef.current = animation.frameAt(progressRef.current * animation.loopMs)
       drawFrame(context, frameRef.current, background)
-      request = requestAnimationFrame(draw)
     }
-    draw(performance.now())
-    return () => cancelAnimationFrame(request)
-  }, [animation, background])
+    if (paused) {
+      previousRef.current = null
+      show()
+      return
+    }
 
-  return { canvasRef, frameRef }
+    let request = 0
+    const play = (now: number) => {
+      const elapsed = Math.max(0, now - (previousRef.current ?? now))
+      previousRef.current = now
+      progressRef.current = (progressRef.current + elapsed / animation.loopMs) % 1
+      show()
+      request = requestAnimationFrame(play)
+    }
+    play(performance.now())
+    return () => cancelAnimationFrame(request)
+  }, [animation, source, effect, background, paused])
+
+  return { canvasRef, frameRef, paused, togglePaused }
 }

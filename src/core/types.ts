@@ -40,7 +40,7 @@ export interface AsciiFrame {
 
 export interface Animation {
   loopMs: number
-  /** The first moment the whole picture is showing. Only Reveal and Rain start without it. */
+  /** The first moment the whole picture shows, for visitors who start paused. */
   completeAtMs: number
   columns: number
   rows: number

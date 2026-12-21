@@ -54,3 +54,31 @@ test('Effects can be chosen by keyboard', async ({ page }) => {
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('radio', { name: 'Shimmer' })).toBeChecked()
 })
+
+test.describe('with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+  for (const effect of ['Reveal', 'Rain', 'Shimmer', 'Wave']) {
+    test(`${effect} waits on a complete picture`, async ({ page }) => {
+      await page.goto('/')
+      const canvas = page.getByRole('img', { name: 'ASCII animation' })
+      const pixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+      await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(300)
+      const ink = () =>
+        canvas.evaluate((c: HTMLCanvasElement) => {
+          const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
+          let lit = 0
+          for (let i = 0; i < data.length; i += 4) if (data[i + 1] > 60) lit++
+          return lit
+        })
+      await page.getByRole('radio', { name: 'None' }).check()
+      const finished = await ink()
+      await page.getByRole('radio', { name: effect }).check()
+      await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
+      const waiting = await pixels()
+      expect(await ink()).toBeGreaterThan(finished * 0.8)
+      await page.waitForTimeout(200)
+      expect(await pixels()).toBe(waiting)
+    })
+  }
+})

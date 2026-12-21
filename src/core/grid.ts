@@ -1,3 +1,4 @@
+import { brightness } from './colour'
 import type { Picture } from './types'
 
 /** Width of a character cell divided by its height, matching common monospaced fonts. */
@@ -44,6 +45,12 @@ export function sampleGrid(picture: Picture, density: number): Grid {
   return grid
 }
 
+/** On a light background dark areas carry the visual weight, or the picture looks like a negative. */
+export function flipWeights(grid: Grid): Grid {
+  const weights = grid.weights.map((weight) => (weight === BLANK ? BLANK : 1 - weight))
+  return { ...grid, weights }
+}
+
 function span(index: number, count: number, length: number): [start: number, end: number] {
   const start = Math.floor((index * length) / count)
   return [start, Math.max(start + 1, Math.floor(((index + 1) * length) / count))]
@@ -80,8 +87,4 @@ function sampleCell(
   blue /= alpha
   grid.weights[cell] = brightness(red, green, blue)
   grid.colours.set([red, green, blue], cell * 3)
-}
-
-function brightness(red: number, green: number, blue: number): number {
-  return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255
 }

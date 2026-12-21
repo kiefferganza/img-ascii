@@ -52,6 +52,24 @@ button {
   min-height: 1lh;
 }
 
+input,
+select {
+  font: inherit;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  justify-content: center;
+}
+
+.control {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
 .picker {
   display: grid;
   gap: 0.5rem;

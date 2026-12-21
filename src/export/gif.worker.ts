@@ -1,5 +1,6 @@
-import { GIFEncoder, type Rgb } from 'gifenc'
+import { GIFEncoder } from 'gifenc'
 import { createAnimation } from '../core/animation'
+import { parseColour } from '../core/colour'
 import { drawFrame } from '../render/drawFrame'
 import type { GifReply, GifRequest } from './exportGif'
 import { createPalette } from './palette'
@@ -27,7 +28,7 @@ self.onmessage = ({ data: { source, settings } }: MessageEvent<GifRequest>) => {
   const samples = Array.from({ length: PALETTE_SAMPLES }, (_, i) =>
     pixelsAt((i * animation.loopMs) / PALETTE_SAMPLES),
   )
-  const palette = createPalette(samples, toRgb(settings.background))
+  const palette = createPalette(samples, parseColour(settings.background))
 
   const gif = GIFEncoder()
   times.forEach((ms, i) => {
@@ -39,9 +40,4 @@ self.onmessage = ({ data: { source, settings } }: MessageEvent<GifRequest>) => {
   })
   gif.finish()
   reply({ type: 'done', file: new Blob([gif.bytes()], { type: 'image/gif' }) })
-}
-
-function toRgb(hex: string): Rgb {
-  const value = parseInt(hex.slice(1), 16)
-  return [value >> 16, (value >> 8) & 255, value & 255]
 }
