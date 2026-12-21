@@ -10,7 +10,19 @@ export interface StillSource {
   picture: Picture
 }
 
-export type Source = StillSource
+export interface MovingSource {
+  kind: 'moving'
+  /** At least two, all the same size. */
+  pictures: TimedPicture[]
+}
+
+export interface TimedPicture {
+  picture: Picture
+  durationMs: number
+}
+
+/** Plain data, because export copies it to a worker. */
+export type Source = StillSource | MovingSource
 
 export type EffectName = 'reveal' | 'wave' | 'shimmer' | 'rain'
 

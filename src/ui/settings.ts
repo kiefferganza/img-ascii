@@ -1,5 +1,5 @@
 import { CHARACTER_SETS } from '../core/characterSet'
-import type { Settings } from '../core/types'
+import type { Settings, Source } from '../core/types'
 
 export const DEFAULT_SETTINGS: Settings = {
   effect: 'wave',
@@ -11,3 +11,8 @@ export const DEFAULT_SETTINGS: Settings = {
 }
 
 export type ChangeSettings = (changes: Partial<Settings>) => void
+
+/** A Moving Source shows its own motion first, and a Still Source needs an Effect to move. */
+export function firstEffect(source: Source): Settings['effect'] {
+  return source.kind === 'moving' ? 'none' : DEFAULT_SETTINGS.effect
+}

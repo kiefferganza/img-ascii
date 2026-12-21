@@ -1,37 +1,36 @@
-import type { Picture, Source } from '../core/types'
+import type { Source } from '../core/types'
+import { createSnapshot, STILL_MAX_SIDE } from './snapshot'
+import { SourceError } from './sourceError'
 
-export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-
-/** Far more detail than any Density needs, and small enough for a phone's memory. */
-const MAX_SIDE = 960
-
-/** Carries a message that is ready to show to the visitor. */
-export class SourceError extends Error {}
+export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
 export async function readSource(file: Blob): Promise<Source> {
   if (!ACCEPTED_TYPES.includes(file.type)) {
-    throw new SourceError('That file type is not supported. Try a PNG, JPEG or WebP image.')
+    throw new SourceError('That file type is not supported. Try a PNG, JPEG, WebP or GIF image.')
   }
-  let bitmap: ImageBitmap
   try {
-    bitmap = await createImageBitmap(file)
-  } catch {
+    if (file.type === 'image/gif') return (await readMovingGif(file)) ?? (await readStill(file))
+    return await readStill(file)
+  } catch (error) {
+    if (error instanceof SourceError) throw error
     throw new SourceError('That image could not be read. It may be damaged, so try another one.')
-  }
-  try {
-    return { kind: 'still', picture: toPicture(bitmap, bitmap.width, bitmap.height) }
-  } finally {
-    bitmap.close()
   }
 }
 
-function toPicture(image: CanvasImageSource, width: number, height: number): Picture {
-  const scale = Math.min(1, MAX_SIDE / Math.max(width, height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(width * scale))
-  canvas.height = Math.max(1, Math.round(height * scale))
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) throw new SourceError('This browser could not open the image.')
-  context.drawImage(image, 0, 0, canvas.width, canvas.height)
-  return context.getImageData(0, 0, canvas.width, canvas.height)
+async function readMovingGif(file: Blob): Promise<Source | null> {
+  const { readGif } = await import('./readGif')
+  return readGif(file)
+}
+
+async function readStill(file: Blob): Promise<Source> {
+  const bitmap = await createImageBitmap(file)
+  try {
+    const snapshot = createSnapshot(bitmap.width, bitmap.height, STILL_MAX_SIDE)
+    const picture = snapshot((context, width, height) =>
+      context.drawImage(bitmap, 0, 0, width, height),
+    )
+    return { kind: 'still', picture }
+  } finally {
+    bitmap.close()
+  }
 }

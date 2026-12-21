@@ -33,13 +33,13 @@ export function SourcePicker({ onFile }: { onFile: (file: File) => void }) {
   return (
     <section className="picker" data-dragging={dragging}>
       <button type="button" onClick={() => inputRef.current?.click()}>
-        Choose an image
+        Choose an image or GIF
       </button>
       <p>or drop one anywhere on the page. It never leaves your device.</p>
       <input
         ref={inputRef}
         type="file"
-        aria-label="Image file"
+        aria-label="Image file or GIF"
         accept={ACCEPTED_TYPES.join(',')}
         hidden
         onChange={(event) => {

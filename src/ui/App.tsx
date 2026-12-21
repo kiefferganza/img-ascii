@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createAnimation } from '../core/animation'
 import type { Source } from '../core/types'
-import { readSource, SourceError } from '../source/readSource'
+import { readSource } from '../source/readSource'
+import { SourceError } from '../source/sourceError'
 import { CharacterSetControl } from './CharacterSetControl'
 import { Controls } from './Controls'
 import { CopyButton } from './CopyButton'
 import { EffectControl } from './EffectControl'
 import { ExportPanel } from './ExportPanel'
-import { DEFAULT_SETTINGS, type ChangeSettings } from './settings'
+import { DEFAULT_SETTINGS, firstEffect, type ChangeSettings } from './settings'
 import { SourcePicker } from './SourcePicker'
 import { usePlayback } from './usePlayback'
 
@@ -32,15 +33,22 @@ export function App() {
       if (!isLatest()) return
       setSource(next)
       setProblem(null)
+      return next
     } catch (error) {
       if (!isLatest()) return
       setProblem(
-        error instanceof SourceError ? error.message : 'Something went wrong opening that image.',
+        error instanceof SourceError ? error.message : 'Something went wrong opening that file.',
       )
     }
   }, [])
 
-  const openFile = useCallback((file: File) => void open(async () => file), [open])
+  const openFile = useCallback(
+    async (file: File) => {
+      const opened = await open(async () => file)
+      if (opened) changeSettings({ effect: firstEffect(opened) })
+    },
+    [open, changeSettings],
+  )
 
   useEffect(() => {
     void open(async () => (await fetch(FIRST_SAMPLE)).blob())
