@@ -4,13 +4,13 @@
 
 **Blocked by:** 01 (Animate a Still Source)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** `../spec.md`, user stories 28, 29, 30
 
-- [ ] Classic ASCII, block shades, binary and minimal dots can be chosen
-- [ ] A custom field accepts any characters and updates the Animation as the visitor types
-- [ ] Custom characters are de-duplicated and sorted by measured visual weight
-- [ ] While the field holds nothing usable, the last valid Character Set stays active
-- [ ] Transparent areas stay blank when the Character Set has no space
-- [ ] Tests cover ordering, duplicates, an empty field and a single character
+- [x] Classic ASCII, block shades, binary and minimal dots can be chosen
+- [x] A custom field accepts any characters and updates the Animation as the visitor types
+- [x] Custom characters are de-duplicated and sorted by measured visual weight
+- [x] While the field holds nothing usable, the last valid Character Set stays active
+- [x] Transparent areas stay blank when the Character Set has no space
+- [x] Tests cover ordering, duplicates, an empty field and a single character

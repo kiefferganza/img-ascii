@@ -67,3 +67,26 @@ button {
 [role='alert'] {
   color: #ffb4a2;
 }
+
+.character-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid #3a3a3e;
+}
+
+.character-set [role='status'] {
+  flex-basis: 100%;
+}
+
+input[type='text'] {
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #3a3a3e;
+  border-radius: 4px;
+  background: #17171a;
+  color: inherit;
+  font: inherit;
+}
