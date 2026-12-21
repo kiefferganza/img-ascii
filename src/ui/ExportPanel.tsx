@@ -1,3 +1,4 @@
+import { firstPicture } from '../core/sequence'
 import type { Settings, Source } from '../core/types'
 import { exportGif } from '../export/exportGif'
 import { exportVideo, videoExtension, videoSize } from '../export/exportVideo'
@@ -13,7 +14,7 @@ interface Props {
 
 export function ExportPanel({ source, settings }: Props) {
   const { state, start, cancel } = useExport()
-  const size = source && videoSize(source.picture)
+  const size = source && videoSize(firstPicture(source))
   const codec = useVideoCodec(size)
   const running = state.status === 'running'
 

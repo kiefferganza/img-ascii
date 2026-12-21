@@ -1,6 +1,7 @@
 import { GIFEncoder } from 'gifenc'
 import { createAnimation } from '../core/animation'
 import { parseColour } from '../core/colour'
+import { firstPicture } from '../core/sequence'
 import { drawFrame } from '../render/drawFrame'
 import type { GifReply, GifRequest } from './exportGif'
 import { createPalette } from './palette'
@@ -14,7 +15,7 @@ const reply = (message: GifReply) => self.postMessage(message)
 
 self.onmessage = ({ data: { source, settings } }: MessageEvent<GifRequest>) => {
   const animation = createAnimation(source, settings)
-  const { width, height } = exportSize(source.picture, LONG_SIDE)
+  const { width, height } = exportSize(firstPicture(source), LONG_SIDE)
   const context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })
   if (!context) throw new Error('No 2D canvas in this worker')
 
