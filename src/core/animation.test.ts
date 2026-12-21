@@ -76,6 +76,12 @@ describe('conversion', () => {
     expect([frame.columns, frame.rows]).toEqual([50, 30])
   })
 
+  it('uses fewer columns for a very tall picture, so it stays within 300 rows', () => {
+    const source = still(picture(20, 2000, () => WHITE))
+    const frame = createAnimation(source, settings({ density: 110 })).frameAt(0)
+    expect([frame.columns, frame.rows]).toEqual([5, 300])
+  })
+
   it('shows at least one row of a very wide picture', () => {
     const source = still(picture(100, 1, () => WHITE))
     expect(createAnimation(source, settings({ density: 10 })).frameAt(0).rows).toBe(1)

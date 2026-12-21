@@ -27,9 +27,14 @@ export function createGrid(columns: number, rows: number): Grid {
   }
 }
 
+/** More than any phone video needs. Without a limit, a very tall Source gets enough cells to freeze. */
+const MAX_ROWS = 300
+
 export function gridSize(picture: Picture, density: number): { columns: number; rows: number } {
-  const rows = Math.round((density * picture.height * CELL_ASPECT) / picture.width)
-  return { columns: density, rows: Math.max(1, rows) }
+  const rowsPerColumn = (picture.height * CELL_ASPECT) / picture.width
+  const columns = Math.max(1, Math.min(density, Math.round(MAX_ROWS / rowsPerColumn)))
+  const rows = Math.max(1, Math.min(MAX_ROWS, Math.round(columns * rowsPerColumn)))
+  return { columns, rows }
 }
 
 export function sampleGrid(picture: Picture, density: number): Grid {
