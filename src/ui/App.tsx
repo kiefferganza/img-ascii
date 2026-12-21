@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createAnimation } from '../core/animation'
 import type { Source } from '../core/types'
 import { readSource, SourceError } from '../source/readSource'
-import { DEFAULT_SETTINGS } from './settings'
+import { Controls } from './Controls'
+import { DEFAULT_SETTINGS, type ChangeSettings } from './settings'
 import { SourcePicker } from './SourcePicker'
 import { usePlayback } from './usePlayback'
 
@@ -10,7 +11,7 @@ const FIRST_SAMPLE = '/samples/planet.png'
 
 export function App() {
   const [source, setSource] = useState<Source | null>(null)
-  const [settings] = useState(DEFAULT_SETTINGS)
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [problem, setProblem] = useState<string | null>(null)
   const latestRequest = useRef(0)
 
@@ -36,14 +37,23 @@ export function App() {
     void open(async () => (await fetch(FIRST_SAMPLE)).blob())
   }, [open])
 
+  const changeSettings = useCallback<ChangeSettings>(
+    (changes) => setSettings((current) => ({ ...current, ...changes })),
+    [],
+  )
+
   const animation = useMemo(() => source && createAnimation(source, settings), [source, settings])
-  const { canvasRef } = usePlayback(animation, settings.background)
+  const { canvasRef, paused, togglePaused } = usePlayback(animation, source, settings)
 
   return (
     <main>
       <h1>img-ascii</h1>
       <canvas ref={canvasRef} role="img" aria-label="ASCII animation" />
+      <button type="button" onClick={togglePaused}>
+        {paused ? 'Play' : 'Pause'}
+      </button>
       {problem && <p role="alert">{problem}</p>}
+      <Controls settings={settings} onChange={changeSettings} />
       <SourcePicker onFile={openFile} />
     </main>
   )

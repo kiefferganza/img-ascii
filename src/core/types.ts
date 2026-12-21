@@ -40,6 +40,8 @@ export interface AsciiFrame {
 
 export interface Animation {
   loopMs: number
+  /** A moment when the whole picture shows, for visitors who start paused. */
+  completeAtMs: number
   columns: number
   rows: number
   /** Any moment is valid; it wraps around the loop. */
