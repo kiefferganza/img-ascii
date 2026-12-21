@@ -48,4 +48,13 @@ describe('exportSize', () => {
   ])('fits a $name Source to the long side', ({ width, height, longSide, size }) => {
     expect(exportSize({ width, height }, longSide)).toEqual(size)
   })
+
+  it.each([
+    { name: 'wide', width: 1920, height: 1080, size: { width: 1080, height: 608 } },
+    { name: 'tall', width: 300, height: 900, size: { width: 360, height: 1080 } },
+    { name: 'nearly square', width: 1000, height: 999, size: { width: 1080, height: 1078 } },
+    { name: 'thin', width: 5000, height: 1, size: { width: 1080, height: 2 } },
+  ])('gives a $name Source sides that divide by two when asked', ({ width, height, size }) => {
+    expect(exportSize({ width, height }, 1080, 2)).toEqual(size)
+  })
 })

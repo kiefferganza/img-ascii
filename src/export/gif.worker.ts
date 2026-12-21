@@ -39,5 +39,5 @@ self.onmessage = ({ data: { source, settings } }: MessageEvent<GifRequest>) => {
     reply({ type: 'progress', progress: (i + 1) / times.length })
   })
   gif.finish()
-  reply({ type: 'done', file: new Blob([gif.bytes()], { type: 'image/gif' }) })
+  reply({ type: 'done', result: new Blob([gif.bytes()], { type: 'image/gif' }) })
 }
