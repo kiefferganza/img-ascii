@@ -2,6 +2,8 @@
 
 Turn an image, GIF or short video into animated ASCII art, then export it as a video, a GIF or text.
 
+**[Try it: img-ascii.vercel.app](https://img-ascii.vercel.app)**
+
 ![A ringed planet drawn in coloured characters, beside the controls](docs/screenshot.png)
 
 Everything runs in your browser. Your files never leave your device.
