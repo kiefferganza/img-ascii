@@ -1,6 +1,7 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { frameText } from '../core/frameText'
 import type { AsciiFrame } from '../core/types'
+import { bringIntoView } from './bringIntoView'
 
 const COPIED = 'Copied as text.'
 const BLOCKED = 'Your browser blocked copying. Allow clipboard access for this page, then try again.'
@@ -15,8 +16,10 @@ interface CopyButtonProps {
 /** Copies the ASCII Frame that is on screen when it is pressed. */
 export function CopyButton({ frameRef, disabled }: CopyButtonProps) {
   const [message, setMessage] = useState('')
+  const messageRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
+    if (message) bringIntoView(messageRef.current)
     if (message !== COPIED) return
     const timer = setTimeout(() => setMessage(''), COPIED_MS)
     return () => clearTimeout(timer)
@@ -42,7 +45,7 @@ export function CopyButton({ frameRef, disabled }: CopyButtonProps) {
       <button type="button" disabled={disabled} onClick={() => void copy()}>
         Copy as text
       </button>
-      <p role="status">{message}</p>
+      <p ref={messageRef} role="status">{message}</p>
     </div>
   )
 }
