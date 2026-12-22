@@ -4,7 +4,11 @@
   --raised-hover: #29292d;
   --line: #333338;
   --line-hover: #4c4c53;
+  /* The edges of controls: 3 to 1 against the page, so they can be found with low vision. */
+  --edge: #6a6a72;
+  --edge-hover: #8a8a93;
   --text: #dcdce0;
+  --bright: #fff;
   --quiet: #9a9aa2;
   --accent: #8ab4ff;
   --problem: #ffb4a2;
@@ -79,6 +83,16 @@ footer {
   border-left: 1px solid var(--line);
 }
 
+/* A Mac hides scrollbars until something scrolls, but a styled one always shows that more follows. */
+.panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.panel::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--edge);
+}
+
 footer {
   display: flex;
   flex-wrap: wrap;
@@ -143,7 +157,7 @@ input[type='text'],
 input[type='color'],
 .options label {
   min-height: var(--tap);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: 3px;
   background: var(--raised);
   color: inherit;
@@ -163,21 +177,22 @@ button {
   padding: 0 10px;
 }
 
-button:hover:enabled,
+button:hover:enabled:not([aria-disabled='true']),
 select:hover,
 input[type='text']:hover,
 input[type='color']:hover,
 .options label:hover {
-  border-color: var(--line-hover);
+  border-color: var(--edge-hover);
   background-color: var(--raised-hover);
 }
 
-button:active:enabled,
+button:active:enabled:not([aria-disabled='true']),
 .options label:active {
   background-color: var(--line);
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   color: #6f6f77;
   cursor: default;
 }
@@ -314,12 +329,12 @@ input[type='range'] {
 
 ::-webkit-slider-runnable-track {
   height: 2px;
-  background: var(--line-hover);
+  background: var(--edge);
 }
 
 ::-moz-range-track {
   height: 2px;
-  background: var(--line-hover);
+  background: var(--edge);
 }
 
 ::-webkit-slider-thumb {
@@ -341,11 +356,11 @@ input[type='range'] {
 }
 
 input[type='range']:hover::-webkit-slider-thumb {
-  background: #fff;
+  background: var(--bright);
 }
 
 input[type='range']:hover::-moz-range-thumb {
-  background: #fff;
+  background: var(--bright);
 }
 
 /* Choosing a Source */
@@ -476,16 +491,24 @@ input[type='range']:hover::-moz-range-thumb {
   text-align: right;
 }
 
+.output .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 progress {
   width: 100%;
   height: 2px;
   border: 0;
-  background: var(--line-hover);
+  background: var(--edge);
   appearance: none;
 }
 
 ::-webkit-progress-bar {
-  background: var(--line-hover);
+  background: var(--edge);
 }
 
 ::-webkit-progress-value {
@@ -579,11 +602,39 @@ progress {
 
   .control {
     grid-template-columns: 80px minmax(0, 1fr) auto;
-    gap: 8px;
+    gap: 6px;
   }
 
+  /* Just enough for the longest choice beside its colour, at a size that does not make iOS zoom. */
   select {
-    padding-right: 22px;
-    font-size: 14px;
+    padding: 0 14px 0 6px;
+    background-position-x: right 5px;
+  }
+}
+
+/* Plain backgrounds are lost here, and these controls draw their state with one. */
+@media (forced-colors: active) {
+  :root {
+    --page: Canvas;
+    --text: CanvasText;
+    --bright: CanvasText;
+    --edge: CanvasText;
+    --accent: Highlight;
+  }
+
+  input[type='range'],
+  progress,
+  .options label:has(:checked) {
+    forced-color-adjust: none;
+  }
+
+  .samples :checked + img {
+    outline: 3px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  button[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
   }
 }

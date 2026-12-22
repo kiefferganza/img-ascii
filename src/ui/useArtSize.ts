@@ -34,10 +34,23 @@ export function useArtSize(source: Source | null): {
         pixelRatio: window.devicePixelRatio,
       }),
     )
-    // Where it is supported, this box also reports a move to a screen with other pixels.
     const devicePixels = 'devicePixelContentBoxSize' in ResizeObserverEntry.prototype
-    observer.observe(stage, { box: devicePixels ? 'device-pixel-content-box' : 'content-box' })
-    return () => observer.disconnect()
+    const box = devicePixels ? 'device-pixel-content-box' : 'content-box'
+    let screen: MediaQueryList | null = null
+    const observe = () => {
+      screen?.removeEventListener('change', observe)
+      // Safari has no box that reports a move to a screen with other pixels, but this query does.
+      screen = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+      screen.addEventListener('change', observe)
+      // Observing again makes it report once more, even when the stage kept its size.
+      observer.unobserve(stage)
+      observer.observe(stage, { box })
+    }
+    observe()
+    return () => {
+      screen?.removeEventListener('change', observe)
+      observer.disconnect()
+    }
   }, [])
 
   return { stageRef, size: source && room && fit(firstPicture(source), room) }
