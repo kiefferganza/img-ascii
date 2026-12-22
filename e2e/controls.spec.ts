@@ -4,6 +4,12 @@ const art = (page: Page) => page.getByRole('img', { name: 'ASCII animation' })
 
 const pixels = (page: Page) => art(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
 
+/** Rows of characters. The canvas is as large as the screen allows, so its size does not show Density. */
+const rows = (page: Page) =>
+  art(page).evaluate((c: HTMLCanvasElement) =>
+    Math.round(c.height / parseFloat(c.getContext('2d')!.font)),
+  )
+
 const cornerPixel = (page: Page) =>
   art(page).evaluate((c: HTMLCanvasElement) => [
     ...c.getContext('2d')!.getImageData(0, 0, 1, 1).data.slice(0, 3),
@@ -52,17 +58,17 @@ test('settings redraw a paused Animation and survive a new Source', async ({ pag
   await page.goto('/')
   await sampleShown(page)
   await page.getByRole('button', { name: 'Pause' }).click()
-  const width = () => art(page).evaluate((c: HTMLCanvasElement) => c.width)
 
   const original = await pixels(page)
   await page.getByLabel('Speed').fill('2')
   expect(await pixels(page), 'speed keeps the held ASCII Frame').toBe(original)
 
-  const before = await width()
+  const before = await rows(page)
   await page.getByLabel('Density').press('ArrowLeft')
-  await expect.poll(width).toBeLessThan(before)
+  await expect.poll(() => pixels(page)).not.toBe(original)
   await page.getByLabel('Density').fill('40')
-  await expect.poll(width).toBe(384)
+  await expect.poll(() => rows(page), 'the Sample is 4 by 3').toBe(18)
+  expect(before).toBeGreaterThan(18)
 
   await page.getByLabel('Background').fill('#ffffff')
   await expect.poll(() => cornerPixel(page)).toEqual([255, 255, 255])
@@ -84,7 +90,7 @@ test('settings redraw a paused Animation and survive a new Source', async ({ pag
   const sample = await pixels(page)
   await supplyStripes(page)
   await expect.poll(() => pixels(page)).not.toBe(sample)
-  expect(await width()).toBe(384)
+  expect(await rows(page), 'the stripes are square').toBe(24)
   expect((await inks())[2]).toBe(255)
   await expect(page.getByLabel('Speed')).toHaveValue('2')
   await expectStill(page)

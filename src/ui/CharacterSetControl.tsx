@@ -17,7 +17,7 @@ export function CharacterSetControl({ onChange }: { onChange: ChangeSettings }) 
   }
 
   return (
-    <fieldset className="character-set">
+    <fieldset className="options character-set">
       <legend>Character Set</legend>
       {CHARACTER_SETS.map(({ id, name, characters }) => (
         <label key={id}>
@@ -45,7 +45,7 @@ export function CharacterSetControl({ onChange }: { onChange: ChangeSettings }) 
       <input
         type="text"
         aria-label="Custom characters"
-        placeholder="Type any characters"
+        placeholder="Type here"
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
@@ -53,7 +53,7 @@ export function CharacterSetControl({ onChange }: { onChange: ChangeSettings }) 
         onChange={(event) => applyCustom(event.target.value)}
       />
       <p role="status">
-        {choice === 'custom' && !usable && 'Type a visible character to change the picture.'}
+        {choice === 'custom' && !usable && 'Type a visible character to see it.'}
       </p>
     </fieldset>
   )

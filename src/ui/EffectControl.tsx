@@ -15,7 +15,7 @@ interface EffectControlProps {
 
 export function EffectControl({ value, onChange }: EffectControlProps) {
   return (
-    <fieldset className="effects">
+    <fieldset className="options effects">
       <legend>Effect</legend>
       {CHOICES.map(({ effect, label }) => (
         <label key={effect}>

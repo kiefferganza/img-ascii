@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { CELL_ASPECT } from '../core/grid'
 import type { Animation, AsciiFrame, Settings, Source } from '../core/types'
 import { drawFrame } from '../render/drawFrame'
-
-const CELL_HEIGHT_PX = 16
+import type { ArtSize } from './useArtSize'
 
 export interface Playback {
   canvasRef: RefObject<HTMLCanvasElement | null>
@@ -17,6 +15,7 @@ export function usePlayback(
   animation: Animation | null,
   source: Source | null,
   { background, effect }: Settings,
+  size: ArtSize | null,
 ): Playback {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<AsciiFrame | null>(null)
@@ -28,15 +27,17 @@ export function usePlayback(
   const [paused, setPaused] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
+  const width = size?.width
+  const height = size?.height
   const togglePaused = useCallback(() => setPaused((current) => !current), [])
 
   useEffect(() => {
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
-    if (!animation || !canvas || !context) return
+    if (!animation || !canvas || !context || !width || !height) return
 
-    canvas.width = Math.round(animation.columns * CELL_HEIGHT_PX * CELL_ASPECT)
-    canvas.height = animation.rows * CELL_HEIGHT_PX
+    canvas.width = width
+    canvas.height = height
 
     const shown = shownRef.current
     const isNewPicture = shown?.source !== source || shown.effect !== effect
@@ -63,7 +64,7 @@ export function usePlayback(
     }
     play(performance.now())
     return () => cancelAnimationFrame(request)
-  }, [animation, source, effect, background, paused])
+  }, [animation, source, effect, background, paused, width, height])
 
   return { canvasRef, frameRef, paused, togglePaused }
 }
