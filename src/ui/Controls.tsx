@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Settings } from '../core/types'
 import type { ChangeSettings } from './settings'
 
-const FIRST_SINGLE_COLOUR = '#7dff9b'
+const FIRST_SINGLE_COLOUR = '#e8a04c'
 
 interface Props {
   settings: Settings
@@ -62,18 +62,16 @@ export function Controls({ settings, onChange }: Props) {
           <option value="source">Source Colour</option>
           <option value="single">Single Colour</option>
         </select>
-      </div>
-      {colour.mode === 'single' && (
-        <div className="control">
-          <label htmlFor="character-colour">Character colour</label>
+        {colour.mode === 'single' && (
           <input
-            id="character-colour"
             type="color"
+            aria-label="Character colour"
+            title="Character colour"
             value={colour.colour}
             onChange={(event) => pickColour(event.target.value)}
           />
-        </div>
-      )}
+        )}
+      </div>
       <div className="control">
         <label htmlFor="background">Background</label>
         <input

@@ -10,4 +10,6 @@ The pictures bundled in `public/samples`. Licences were read on each source page
 | `horse.gif` | Race horse galloping, Eadweard Muybridge, 1887, animated by Waugsberg, 2006 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Muybridge_race_horse_animated.gif) | Public domain | None |
 | `planet.png` | Ringed planet | Drawn for this repo | Original | None |
 
+The small pictures in `public/samples/thumbnails` are 160-pixel square crops of these files. The horse is its first picture, so that choosing a Sample does not need the whole GIF.
+
 The Commons page marks the horse file as public domain as a whole. It has no separate statement for the work of animating the photographs.

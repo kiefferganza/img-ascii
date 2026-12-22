@@ -9,21 +9,29 @@ const status = (page: Page, text: string) => page.getByRole('status').filter({ h
 /** Records what the canvas shows at the moment of a click, read from its own drawing calls. */
 async function recordScreenOnClick(page: Page) {
   await page.addInitScript(() => {
-    const CELL_WIDTH = 9.6
-    const CELL_HEIGHT = 16
-    let lines: string[][] = []
+    let drawn: { text: string; x: number; y: number }[] = []
+    let canvas: HTMLCanvasElement | null = null
     const { fillRect, fillText } = CanvasRenderingContext2D.prototype
     CanvasRenderingContext2D.prototype.fillRect = function (x, y, width, height) {
-      lines = Array.from({ length: Math.round(height / CELL_HEIGHT) }, () => [])
+      drawn = []
+      canvas = this.canvas
       fillRect.call(this, x, y, width, height)
     }
     CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
-      lines[Math.floor(y / CELL_HEIGHT)][Math.floor(x / CELL_WIDTH)] = text
+      drawn.push({ text, x, y })
       fillText.call(this, text, x, y)
     }
     window.addEventListener(
       'click',
       () => {
+        if (!canvas) return
+        const columns = document.querySelector<HTMLInputElement>('#density')!.valueAsNumber
+        const cellHeight = parseFloat(canvas.getContext('2d')!.font)
+        const rows = Math.round(canvas.height / cellHeight)
+        const lines: string[][] = Array.from({ length: rows }, () => [])
+        for (const { text, x, y } of drawn) {
+          lines[Math.floor(y / cellHeight)][Math.floor((x * columns) / canvas.width)] = text
+        }
         const shown = lines.map((line) => Array.from(line, (character) => character ?? ' ').join(''))
         document.documentElement.dataset.shown = shown.join('\n')
       },

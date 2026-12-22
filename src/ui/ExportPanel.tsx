@@ -46,13 +46,13 @@ export function ExportPanel({ source, settings }: Props) {
       </button>
       {codec === null && <p id="no-video">{NO_VIDEO}</p>}
       {running && (
-        <>
+        <div className="progress">
           <progress aria-label="Export progress" value={state.progress} />
           <span>{Math.floor(state.progress * 100)}%</span>
           <button type="button" onClick={cancel}>
             Cancel
           </button>
-        </>
+        </div>
       )}
       {state.status === 'failed' && <p role="alert">{state.message}</p>}
     </section>
