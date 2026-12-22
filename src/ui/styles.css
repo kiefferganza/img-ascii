@@ -1,0 +1,640 @@
+:root {
+  --page: #151517;
+  --raised: #1e1e21;
+  --raised-hover: #29292d;
+  --line: #333338;
+  --line-hover: #4c4c53;
+  /* The edges of controls: 3 to 1 against the page, so they can be found with low vision. */
+  --edge: #6a6a72;
+  --edge-hover: #8a8a93;
+  --text: #dcdce0;
+  --bright: #fff;
+  --quiet: #9a9aa2;
+  --accent: #8ab4ff;
+  --problem: #ffb4a2;
+  /** Height of every control: enough for a mouse here, and for a finger further down. */
+  --tap: 28px;
+  --field-font: 12px;
+
+  color-scheme: dark;
+  background: var(--page);
+  color: var(--text);
+  font: 12px/1.45 ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+p,
+fieldset {
+  margin: 0;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+/* Layout */
+
+main {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) 344px;
+  height: 100dvh;
+}
+
+/* It takes the background setting, so the art never looks like a loose patch on the page. */
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(16px, 2.5vw, 40px);
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+}
+
+.start,
+footer {
+  grid-column: 1;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  grid-area: 1 / 2 / -1 / 3;
+  padding: 20px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+}
+
+/* A Mac hides scrollbars until something scrolls, but a styled one always shows that more follows. */
+.panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.panel::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--edge);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 11px;
+}
+
+footer a {
+  color: inherit;
+  text-decoration-color: var(--line-hover);
+  text-underline-offset: 3px;
+}
+
+footer a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+header button {
+  min-width: 72px;
+}
+
+header p {
+  grid-column: 1 / -1;
+  color: var(--quiet);
+}
+
+h1 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.start:has(.control) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: center;
+  padding: 8px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.start .control {
+  flex: 1 1 320px;
+  grid-template-columns: auto 1fr auto;
+}
+
+/* Controls */
+
+button,
+select,
+input[type='text'],
+input[type='color'],
+.options label {
+  min-height: var(--tap);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+}
+
+button,
+select,
+input[type='color'],
+input[type='range'],
+.options label,
+.samples label {
+  cursor: pointer;
+}
+
+button {
+  padding: 0 10px;
+}
+
+button:hover:enabled:not([aria-disabled='true']),
+select:hover,
+input[type='text']:hover,
+input[type='color']:hover,
+.options label:hover {
+  border-color: var(--edge-hover);
+  background-color: var(--raised-hover);
+}
+
+button:active:enabled:not([aria-disabled='true']),
+.options label:active {
+  background-color: var(--line);
+}
+
+button:disabled,
+button[aria-disabled='true'] {
+  color: #6f6f77;
+  cursor: default;
+}
+
+:focus-visible,
+label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.options,
+.controls {
+  display: grid;
+  gap: 4px;
+}
+
+.options legend,
+.samples legend {
+  margin-bottom: 6px;
+}
+
+.options label {
+  display: grid;
+  position: relative;
+  place-items: center;
+}
+
+.options label:has(:checked) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--page);
+}
+
+/* The real radio button lies over its label, invisible, so it keeps its own behaviour. */
+.options input[type='radio'],
+.samples input {
+  position: absolute;
+  z-index: 1;
+  /* Covers the label's border too. */
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.effects {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.character-set {
+  grid-template-columns: 1fr 1fr;
+}
+
+.character-set [role='status'] {
+  grid-column: 1 / -1;
+  min-height: 1lh;
+  color: var(--quiet);
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.control output {
+  min-width: 5ch;
+  color: var(--quiet);
+  text-align: right;
+}
+
+input[type='text'],
+select {
+  width: 100%;
+  min-width: 0;
+  padding: 0 8px;
+  font-size: var(--field-font);
+}
+
+input[type='text']::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+select {
+  padding-right: 28px;
+  background: var(--raised)
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='5' fill='none' stroke='%239a9aa2'><path d='M.5.5 4 4 7.5.5'/></svg>")
+    no-repeat right 10px center;
+  appearance: none;
+}
+
+.control select:only-of-type:nth-last-child(1),
+#background {
+  grid-column: 2 / -1;
+}
+
+input[type='color'] {
+  width: 48px;
+  padding: 4px;
+  appearance: none;
+}
+
+#background {
+  width: 100%;
+}
+
+::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+::-webkit-color-swatch {
+  border: 1px solid var(--line-hover);
+  border-radius: 1px;
+}
+
+::-moz-color-swatch {
+  border: 1px solid var(--line-hover);
+  border-radius: 1px;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: var(--tap);
+  margin: 0;
+  border-radius: 3px;
+  background: none;
+  appearance: none;
+}
+
+::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--edge);
+}
+
+::-moz-range-track {
+  height: 2px;
+  background: var(--edge);
+}
+
+::-webkit-slider-thumb {
+  width: 10px;
+  height: 16px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--text);
+  appearance: none;
+}
+
+::-moz-range-thumb {
+  width: 10px;
+  height: 16px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+input[type='range']:hover::-webkit-slider-thumb {
+  background: var(--bright);
+}
+
+input[type='range']:hover::-moz-range-thumb {
+  background: var(--bright);
+}
+
+/* Choosing a Source */
+
+.picker {
+  display: grid;
+  position: relative;
+  gap: 8px;
+}
+
+.samples {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.samples label {
+  position: relative;
+  border-radius: 3px;
+}
+
+.samples img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  opacity: 0.7;
+}
+
+.samples label:hover img,
+.samples :checked + img {
+  opacity: 1;
+}
+
+.samples label:has(:checked) {
+  box-shadow:
+    0 0 0 2px var(--page),
+    0 0 0 3px var(--text);
+}
+
+.picker [role='status'] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--quiet);
+}
+
+/* Room for the longest message, so nothing below moves when one appears. */
+.note {
+  min-height: 3lh;
+  color: var(--quiet);
+}
+
+[role='alert'] {
+  color: var(--problem);
+}
+
+.drop {
+  display: grid;
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  place-items: center;
+  background: rgb(21 21 23 / 88%);
+  font-size: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.drop p {
+  padding: 12px 20px;
+  background: var(--page);
+}
+
+.drop::before {
+  position: absolute;
+  inset: 16px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  content: '';
+}
+
+/* Taking it away */
+
+.output {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  align-content: start;
+  /* The buttons and two lines of message. */
+  min-height: calc(var(--tap) + 6px + 3lh);
+}
+
+.copy,
+.export {
+  display: contents;
+}
+
+.output > * > button {
+  padding: 0;
+  white-space: nowrap;
+}
+
+.output p,
+.progress {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+.output p {
+  color: var(--quiet);
+}
+
+/* Out of the grid but still there, because screen readers announce only changes inside it. */
+.output p:empty {
+  position: absolute;
+}
+
+.output [role='alert'] {
+  color: var(--problem);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: 1fr 4ch auto;
+  gap: 12px;
+  align-items: center;
+  text-align: right;
+}
+
+.output .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+progress {
+  width: 100%;
+  height: 2px;
+  border: 0;
+  background: var(--edge);
+  appearance: none;
+}
+
+::-webkit-progress-bar {
+  background: var(--edge);
+}
+
+::-webkit-progress-value {
+  background: var(--accent);
+}
+
+::-moz-progress-bar {
+  background: var(--accent);
+}
+
+@media (max-height: 720px) {
+  .panel {
+    gap: 10px;
+    padding-block: 12px;
+  }
+}
+
+@media (min-height: 860px) {
+  :root {
+    --tap: 32px;
+  }
+
+  .panel {
+    gap: 22px;
+  }
+}
+
+/* Art first, with the controls below it. */
+@media (max-width: 960px) {
+  main {
+    display: block;
+    height: auto;
+  }
+
+  .control {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+  }
+
+  .stage {
+    height: 56svh;
+    min-height: 240px;
+  }
+
+  .panel {
+    display: block;
+    columns: 2;
+    column-gap: 32px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .panel > * {
+    margin-bottom: 20px;
+    break-inside: avoid;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    height: min(50svh, 100vw);
+    padding: 12px;
+  }
+
+  .panel {
+    columns: auto;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  :root {
+    --tap: 44px;
+    /* Anything smaller makes an iPhone zoom in when the field gets focus. */
+    --field-font: 16px;
+
+    font-size: 14px;
+  }
+
+  footer {
+    padding-block: 0;
+    line-height: 44px;
+  }
+}
+
+@media (max-width: 350px) {
+  .effects,
+  .output,
+  .control label {
+    font-size: 12px;
+  }
+
+  .control {
+    grid-template-columns: 80px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  /* Just enough for the longest choice beside its colour, at a size that does not make iOS zoom. */
+  select {
+    padding: 0 14px 0 6px;
+    background-position-x: right 5px;
+  }
+}
+
+/* Plain backgrounds are lost here, and these controls draw their state with one. */
+@media (forced-colors: active) {
+  :root {
+    --page: Canvas;
+    --text: CanvasText;
+    --bright: CanvasText;
+    --edge: CanvasText;
+    --accent: Highlight;
+  }
+
+  input[type='range'],
+  progress,
+  .options label:has(:checked) {
+    forced-color-adjust: none;
+  }
+
+  .samples :checked + img {
+    outline: 3px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  button[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

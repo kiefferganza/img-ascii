@@ -4,15 +4,15 @@
 
 **Blocked by:** 01 (Animate a Still Source)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Spec:** `../spec.md`, user stories 5, 23, 26, 27, 31, 32, 33
 
-- [ ] Speed, Density, colour mode and background colour each update the Animation immediately
-- [ ] Speed scales the whole Animation
-- [ ] Single Colour lets the visitor pick the colour
-- [ ] On a light background the brightness mapping flips, so the picture does not look like a negative
-- [ ] Pause holds the current ASCII Frame and play resumes from it
-- [ ] With reduced motion requested, the page starts paused on a complete ASCII Frame
-- [ ] Supplying a new Source keeps the chosen settings
-- [ ] Core tests cover background direction, Density, speed and both colour modes
+- [x] Speed, Density, colour mode and background colour each update the Animation immediately
+- [x] Speed scales the whole Animation
+- [x] Single Colour lets the visitor pick the colour
+- [x] On a light background the brightness mapping flips, so the picture does not look like a negative
+- [x] Pause holds the current ASCII Frame and play resumes from it
+- [x] With reduced motion requested, the page starts paused on a complete ASCII Frame
+- [x] Supplying a new Source keeps the chosen settings
+- [x] Core tests cover background direction, Density, speed and both colour modes
